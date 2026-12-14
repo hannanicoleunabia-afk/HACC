@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="pink">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaultPay — High-Trust Digital E-Wallet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Multi-Layered Architectural Background -->
+  <div id="ambient-canvas" aria-hidden="true">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+    <div class="cursor-spotlight"></div>
+    <div class="arch-grid"></div>
+    <div class="orbital-ring ring-1"></div>
+    <div class="orbital-ring ring-2"></div>
+    <div class="noise-grain"></div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-stack" aria-live="polite"></div>
+
+  <!-- AUTHENTICATION VIEW -->
+  <main id="auth-screen" class="auth-wrapper">
+    <section class="glass-card auth-card">
+      <div class="brand-header">
+        <div class="brand-badge">VP</div>
+        <div>
+          <h1 class="brand-title">VaultPay</h1>
+          <p class="brand-sub">PHP (₱) Precision Digital E-Wallet</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="tab-login" class="tab-btn active" role="tab" aria-selected="true">Sign In</button>
+        <button type="button" id="tab-register" class="tab-btn" role="tab" aria-selected="false">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="form-stack" novalidate>
+        <div class="field-group">
+          <label for="login-identifier">Email or Handle</label>
+          <input id="login-identifier" type="text" placeholder="alex.rivera@vaultpay.ph or @alex" required />
+        </div>
+        <div class="field-group">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" placeholder="••••••••" required />
+        </div>
+        <p id="login-error" class="inline-error hidden" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-spring">Sign In to Vault</button>
+
+        <div class="demo-box">
+          <span class="demo-label">1-Click Evaluator Demo Account (PIN: 1234)</span>
+          <button type="button" id="btn-demo-login" class="btn btn-outline btn-spring">
+            Continue as Alex Rivera (₱24,850.75)
+          </button>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="form-stack hidden" novalidate>
+        <div class="field-group">
+          <label for="reg-name">Full Name</label>
+          <input id="reg-name" type="text" placeholder="e.g., Camille Mendoza" required />
+        </div>
+        <div class="field-group">
+          <label for="reg-email">Email Address</label>
+          <input id="reg-email" type="email" placeholder="camille@example.ph" required />
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label for="reg-password">Password (min 6 chars)</label>
+            <input id="reg-password" type="password" placeholder="••••••" required />
+          </div>
+          <div class="field-group">
+            <label for="reg-pin">4-Digit Security PIN</label>
+            <input id="reg-pin" type="password" maxlength="4" inputmode="numeric" placeholder="1234" required />
+          </div>
+        </div>
+        <p id="register-error" class="inline-error hidden" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-spring">Create Wallet (+₱1,000.00 Welcome Credit)</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-inline">
+          <div class="brand-badge sm">VP</div>
+          <span class="brand-name">VaultPay</span>
+          <span class="pill-badge">PHP ₱ Ledger</span>
+        </div>
+
+        <nav class="desktop-nav" aria-label="Primary Navigation">
+          <button type="button" class="nav-item active" data-view="dashboard">Dashboard</button>
+          <button type="button" class="nav-item" data-view="send">Send</button>
+          <button type="button" class="nav-item" data-view="scanner">QR Scan</button>
+          <button type="button" class="nav-item" data-view="cash">Cash In / Out</button>
+          <button type="button" class="nav-item" data-view="history">Ledger</button>
+          <button type="button" class="nav-item" data-view="profile">Profile</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" id="btn-theme-toggle" class="icon-btn" aria-label="Toggle Baby Pink and Velvet Maroon Theme" title="Switch Theme">
+            <span id="theme-icon">🌙</span>
+          </button>
+          <button type="button" id="btn-logout" class="btn btn-ghost sm">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- 1. DASHBOARD VIEW -->
+      <section id="view-dashboard" class="view-section">
+        <div class="dashboard-grid">
+          <!-- 3D Holographic Metallic Card -->
+          <div class="card-stage">
+            <article id="holo-card" class="holo-card" tabindex="0" aria-label="VaultPay Virtual Debit Card">
+              <div class="holo-sheen"></div>
+              <div class="holo-top">
+                <span class="holo-chip" aria-hidden="true"></span>
+                <span class="holo-tier" id="card-kyc-badge">VERIFIED TIER</span>
+              </div>
+              <div class="holo-balance-block">
+                <div class="holo-label-row">
+                  <span>Available Balance</span>
+                  <button type="button" id="btn-toggle-balance" class="eye-btn" aria-label="Toggle balance visibility">Hide</button>
+                </div>
+                <div id="dash-balance" class="holo-balance tabular-nums">₱24,850.75</div>
+              </div>
+              <div class="holo-bottom">
+                <div>
+                  <div class="holo-meta-label">Account Holder</div>
+                  <div id="card-holder-name" class="holo-meta-val">Alex Rivera</div>
+                </div>
+                <div class="text-right">
+                  <div class="holo-meta-label">Wallet ID</div>
+                  <div id="card-wallet-id" class="holo-meta-val mono">VP-8841-2094</div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Quick Actions & Daily Limit Gauge -->
+          <div class="glass-card panel-card">
+            <h2 class="panel-title">Quick Actions</h2>
+            <div class="quick-grid">
+              <button type="button" class="quick-btn btn-spring" data-goto="send">
+                <span class="q-icon">↗</span>
+                <span>Send Money</span>
+              </button>
+              <button type="button" class="quick-btn btn-spring" data-goto="scanner">
+                <span class="q-icon">⊞</span>
+                <span>Scan QR</span>
+              </button>
+              <button type="button" class="quick-btn btn-spring" data-goto="cash" data-cashtab="cashin">
+                <span class="q-icon">＋</span>
+                <span>Cash In</span>
+              </button>
+              <button type="button" class="quick-btn btn-spring" data-goto="cash" data-cashtab="cashout">
+                <span class="q-icon">↓</span>
+                <span>Cash Out</span>
+              </button>
+              <button type="button" class="quick-btn btn-spring" data-goto="receive">
+                <span class="q-icon">◈</span>
+                <span>Receive QR</span>
+              </button>
+              <button type="button" class="quick-btn btn-spring" data-goto="history">
+                <span class="q-icon">≡</span>
+                <span>Full Ledger</span>
+              </button>
+            </div>
+
+            <div class="limit-box">
+              <div class="limit-header">
+                <span>Daily Outgoing Limit</span>
+                <span id="limit-text" class="mono tabular-nums">₱0.00 / ₱50,000.00</span>
+              </div>
+              <div class="progress-track">
+                <div id="limit-bar" class="progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="glass-card panel-card mt-20">
+          <div class="panel-header">
+            <h2 class="panel-title">Recent Activity</h2>
+            <button type="button" class="link-btn" data-goto="history">View All Transactions →</button>
+          </div>
+          <div id="recent-tx-list" class="tx-list"></div>
+        </div>
+      </section>
+
+      <!-- 2. P2P SEND VIEW -->
+      <section id="view-send" class="view-section hidden">
+        <div class="glass-card panel-card max-w-md">
+          <h2 class="panel-title">Peer-to-Peer Transfer</h2>
+          <p class="panel-sub">Instant zero-fee transfers between VaultPay accounts.</p>
+
+          <form id="send-form" class="form-stack" novalidate>
+            <div class="field-group">
+              <label for="send-recipient">Recipient Wallet ID, Email, or @Handle</label>
+              <div class="input-with-btn">
+                <input id="send-recipient" type="text" placeholder="@maya.santos or VP-9920-4410" required />
+                <button type="button" id="btn-open-scanner-inline" class="btn btn-outline sm">Scan QR</button>
+              </div>
+            </div>
+
+            <!-- Quick Directory Contacts -->
+            <div class="chip-row" aria-label="Saved Contacts">
+              <button type="button" class="contact-chip" data-recipient="@maya.santos">Maya Santos (@maya.santos)</button>
+              <button type="button" class="contact-chip" data-recipient="@liam.reyes">Liam Reyes (@liam.reyes)</button>
+              <button type="button" class="contact-chip" data-recipient="VP-7731-8802">Sofia Cruz (VP-7731)</button>
+            </div>
+
+            <div id="recipient-preview" class="recipient-card hidden"></div>
+
+            <div class="field-group">
+              <label for="send-amount">Amount (PHP ₱)</label>
+              <input id="send-amount" type="number" step="0.01" min="1" placeholder="0.00" class="amount-input tabular-nums" required />
+              <div class="preset-row">
+                <button type="button" class="preset-btn" data-amount="100">₱100</button>
+                <button type="button" class="preset-btn" data-amount="500">₱500</button>
+                <button type="button" class="preset-btn" data-amount="1000">₱1,000</button>
+                <button type="button" class="preset-btn" data-amount="2500">₱2,500</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="send-note">Note (Optional)</label>
+              <input id="send-note" type="text" maxlength="60" placeholder="Dinner split, rent, coffee..." />
+            </div>
+
+            <p id="send-error" class="inline-error hidden" role="alert"></p>
+            <button type="submit" class="btn btn-primary btn-spring">Review Transfer</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 3. QR CODE SCANNER VIEW -->
+      <section id="view-scanner" class="view-section hidden">
+        <div class="glass-card panel-card max-w-md">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">QR Payment Scanner</h2>
+              <p class="panel-sub">Scan a VaultPay peer QR or merchant payment code.</p>
+            </div>
+            <span id="camera-status-pill" class="pill-badge">Simulator Ready</span>
+          </div>
+
+          <div class="scanner-viewport">
+            <video id="qr-video" class="scanner-video hidden" playsinline muted></video>
+            <div id="scanner-placeholder" class="scanner-placeholder">
+              <p>Camera preview inactive or blocked by sandbox.</p>
+              <button type="button" id="btn-start-camera" class="btn btn-outline sm">Enable Live Camera</button>
+            </div>
+            <div class="reticle-frame" aria-hidden="true">
+              <span class="corner tl"></span>
+              <span class="corner tr"></span>
+              <span class="corner bl"></span>
+              <span class="corner br"></span>
+              <div class="laser-line"></div>
+            </div>
+          </div>
+
+          <div class="sim-qr-box">
+            <span class="demo-label">Simulate Instant QR Scan Payload</span>
+            <div class="sim-qr-actions">
+              <button type="button" class="btn btn-outline sm sim-qr-btn" data-payload="VPAY|@maya.santos|Maya Santos|350.00|Matcha & Pastries">
+                Peer QR (₱350.00)
+              </button>
+              <button type="button" class="btn btn-outline sm sim-qr-btn" data-payload="VPAY|VP-7731-8802|Sofia Cruz|1250.00|Boutique Order">
+                Merchant QR (₱1,250.00)
+              </button>
+              <button type="button" class="btn btn-ghost sm sim-qr-btn" data-payload="INVALID_QR_DATA">
+                Test Invalid QR
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. RECEIVE QR VIEW -->
+      <section id="view-receive" class="view-section hidden">
+        <div class="glass-card panel-card max-w-md text-center">
+          <h2 class="panel-title">Receive Money</h2>
+          <p class="panel-sub">Share your personal VaultPay QR code or Wallet ID.</p>
+
+          <div class="qr-card-frame">
+            <div id="generated-qr-box" class="qr-svg-wrap" aria-label="Personal Wallet QR Code"></div>
+            <div id="receive-name" class="qr-owner">Alex Rivera</div>
+            <div id="receive-handle" class="qr-handle mono">@alex • VP-8841-2094</div>
+          </div>
+
+          <div class="field-group text-left mt-16">
+            <label for="receive-req-amount">Request Specific Amount (Optional PHP ₱)</label>
+            <input id="receive-req-amount" type="number" step="0.01" min="1" placeholder="e.g., 500.00" class="tabular-nums" />
+          </div>
+
+          <button type="button" id="btn-copy-wallet" class="btn btn-primary btn-spring mt-12">Copy Wallet ID & Payment Link</button>
+        </div>
+      </section>
+
+      <!-- 5. CASH-IN & CASH-OUT VIEW -->
+      <section id="view-cash" class="view-section hidden">
+        <div class="glass-card panel-card max-w-md">
+          <div class="auth-tabs" role="tablist">
+            <button type="button" id="tab-cashin" class="tab-btn active" role="tab">Cash In (Top-Up)</button>
+            <button type="button" id="tab-cashout" class="tab-btn" role="tab">Cash Out (Withdraw)</button>
+          </div>
+
+          <!-- Cash In Form -->
+          <form id="cashin-form" class="form-stack" novalidate>
+            <div class="field-group">
+              <label for="cashin-channel">Funding Channel</label>
+              <select id="cashin-channel">
+                <option value="BPI Online Banking|0">BPI Online Banking (Free — ₱0.00 fee)</option>
+                <option value="UnionBank Direct|0">UnionBank Direct (Free — ₱0.00 fee)</option>
+                <option value="Visa / Mastercard Debit|1500">Visa / Mastercard Debit (₱15.00 fee)</option>
+                <option value="7-Eleven CLiQQ Partner|1000">7-Eleven CLiQQ Partner (₱10.00 fee)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="cashin-amount">Top-Up Amount (PHP ₱)</label>
+              <input id="cashin-amount" type="number" step="0.01" min="50" placeholder="500.00" class="amount-input tabular-nums" required />
+            </div>
+            <div id="cashin-breakdown" class="breakdown-box tabular-nums">
+              <div><span>Top-Up Credit</span><span id="ci-net">₱0.00</span></div>
+              <div><span>Channel Fee</span><span id="ci-fee">₱0.00</span></div>
+              <div class="total-row"><span>Total Charge</span><span id="ci-total">₱0.00</span></div>
+            </div>
+            <p id="cashin-error" class="inline-error hidden" role="alert"></p>
+            <button type="submit" class="btn btn-primary btn-spring">Add Funds to Wallet</button>
+          </form>
+
+          <!-- Cash Out Form -->
+          <form id="cashout-form" class="form-stack hidden" novalidate>
+            <div class="field-group">
+              <label for="cashout-channel">Withdrawal Destination</label>
+              <select id="cashout-channel">
+                <option value="InstaPay — BDO Unibank|1500|Completed">InstaPay — BDO Unibank (Instant • ₱15.00 fee)</option>
+                <option value="InstaPay — BPI Savings|1500|Completed">InstaPay — BPI Savings (Instant • ₱15.00 fee)</option>
+                <option value="PESONet Batch Transfer|0|Pending">PESONet Batch Transfer (Free • Pending Clearing)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="cashout-account">Account Number</label>
+              <input id="cashout-account" type="text" placeholder="e.g., 0045-8812-9930" required />
+            </div>
+            <div class="field-group">
+              <label for="cashout-amount">Withdrawal Amount (PHP ₱)</label>
+              <input id="cashout-amount" type="number" step="0.01" min="100" placeholder="1000.00" class="amount-input tabular-nums" required />
+            </div>
+            <div id="cashout-breakdown" class="breakdown-box tabular-nums">
+              <div><span>Withdrawal Amount</span><span id="co-net">₱0.00</span></div>
+              <div><span>Transfer Fee</span><span id="co-fee">₱0.00</span></div>
+              <div class="total-row"><span>Total Wallet Deduction</span><span id="co-total">₱0.00</span></div>
+            </div>
+            <p id="cashout-error" class="inline-error hidden" role="alert"></p>
+            <button type="submit" class="btn btn-primary btn-spring">Review Withdrawal</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 6. TRANSACTION HISTORY & LEDGER VIEW -->
+      <section id="view-history" class="view-section hidden">
+        <div class="glass-card panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Immutable Transaction Ledger</h2>
+              <p class="panel-sub">Click any entry to inspect its official digital receipt.</p>
+            </div>
+            <button type="button" id="btn-export-csv" class="btn btn-outline sm">Export CSV</button>
+          </div>
+
+          <div class="filter-bar">
+            <input id="filter-search" type="search" placeholder="Search reference ID, counterparty, or note..." aria-label="Search transactions" />
+            <select id="filter-type" aria-label="Filter by type">
+              <option value="ALL">All Types</option>
+              <option value="Send">Send</option>
+              <option value="Receive">Receive</option>
+              <option value="Cash In">Cash In</option>
+              <option value="Cash Out">Cash Out</option>
+            </select>
+            <select id="filter-status" aria-label="Filter by status">
+              <option value="ALL">All Statuses</option>
+              <option value="Completed">Completed</option>
+              <option value="Pending">Pending</option>
+              <option value="Failed">Failed</option>
+            </select>
+          </div>
+
+          <div id="full-tx-list" class="tx-list mt-16"></div>
+        </div>
+      </section>
+
+      <!-- 7. PROFILE & KYC SETTINGS VIEW -->
+      <section id="view-profile" class="view-section hidden">
+        <div class="glass-card panel-card max-w-md">
+          <div class="profile-hero">
+            <div id="profile-avatar" class="avatar-circle">AR</div>
+            <div>
+              <h2 id="profile-display-name" class="panel-title">Alex Rivera</h2>
+              <p id="profile-meta" class="panel-sub mono">@alex • VP-8841-2094</p>
+              <span id="profile-kyc-pill" class="pill-badge">KYC Verified (₱50,000/day)</span>
+            </div>
+          </div>
+
+          <form id="profile-form" class="form-stack mt-16">
+            <div class="field-group">
+              <label for="prof-name">Display Name</label>
+              <input id="prof-name" type="text" required />
+            </div>
+            <div class="field-group">
+              <label for="prof-handle">Public Handle</label>
+              <input id="prof-handle" type="text" required />
+            </div>
+            <div class="field-group">
+              <label for="prof-kyc">Verification Tier (Demo Toggle)</label>
+              <select id="prof-kyc">
+                <option value="Verified">Verified Account (₱50,000.00 Daily Limit)</option>
+                <option value="Unverified">Unverified Basic (₱5,000.00 Daily Limit)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-spring">Save Profile Changes</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav" aria-label="Mobile Navigation">
+      <button type="button" class="m-nav-item active" data-view="dashboard">Home</button>
+      <button type="button" class="m-nav-item" data-view="send">Send</button>
+      <button type="button" class="m-nav-item scan-fab" data-view="scanner">QR</button>
+      <button type="button" class="m-nav-item" data-view="cash">Cash</button>
+      <button type="button" class="m-nav-item" data-view="history">Ledger</button>
+    </nav>
+  </div>
+
+  <!-- CONFIRMATION & PIN MODAL -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="glass-card modal-card">
+      <h3 id="confirm-title" class="panel-title">Confirm Transaction</h3>
+      <p id="confirm-subtitle" class="panel-sub">Review details and enter your 4-digit PIN.</p>
+
+      <div id="confirm-summary" class="breakdown-box tabular-nums mt-12"></div>
+
+      <div class="field-group mt-16">
+        <label for="confirm-pin-input">Enter 4-Digit Security PIN</label>
+        <input id="confirm-pin-input" type="password" maxlength="4" inputmode="numeric" placeholder="••••" class="pin-input" />
+      </div>
+      <p id="confirm-error" class="inline-error hidden" role="alert"></p>
+
+      <div class="modal-actions mt-16">
+        <button type="button" id="btn-cancel-confirm" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="btn-execute-confirm" class="btn btn-primary btn-spring">Authorize & Pay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIGITAL RECEIPT MODAL -->
+  <div id="receipt-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="receipt-heading">
+    <div class="receipt-paper">
+      <div class="receipt-top">
+        <div class="brand-badge sm">VP</div>
+        <h3 id="receipt-heading">Official Digital Receipt</h3>
+        <span id="rec-status-badge" class="pill-badge">Completed</span>
+      </div>
+      <div id="rec-amount" class="receipt-hero-amount tabular-nums">₱0.00</div>
+      <div id="receipt-rows" class="receipt-rows tabular-nums"></div>
+      <div class="modal-actions mt-16 no-print">
+        <button type="button" id="btn-print-receipt" class="btn btn-outline sm">Print</button>
+        <button type="button" id="btn-close-receipt" class="btn btn-primary sm">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
